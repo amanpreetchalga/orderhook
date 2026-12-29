@@ -126,5 +126,47 @@ export const openApiSpec = {
         },
       },
     },
+    "/webhooks": {
+      get: {
+        summary: "List registered webhook endpoints (secrets hidden)",
+        security: [{ ApiKeyAuth: [] }],
+        responses: {
+          "200": { description: "List of webhook endpoints" },
+          "401": { description: "Unauthorized" },
+        },
+      },
+      post: {
+        summary: "Register a webhook endpoint and generate an HMAC signing secret",
+        security: [{ ApiKeyAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["target_url"],
+                properties: {
+                  target_url: { type: "string", example: "http://localhost:4000/webhook" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "201": { description: "Webhook endpoint created (secret returned once)" },
+          "400": { description: "Invalid URL" },
+        },
+      },
+    },
+    "/webhooks/deliveries": {
+      get: {
+        summary: "List recent webhook delivery attempts, HTTP statuses, and errors",
+        security: [{ ApiKeyAuth: [] }],
+        responses: {
+          "200": { description: "Delivery audit log" },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
   },
 };

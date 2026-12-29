@@ -1,4 +1,5 @@
 import swaggerUi from "swagger-ui-express";
+import { webhooksRouter } from "./routes/webhooks";
 import { openApiSpec } from "./docs/openapi";
 import { ordersRouter } from "./routes/orders";
 import { inventoryRouter } from "./routes/inventory";
@@ -50,6 +51,7 @@ app.get("/me", requireApiKey, (req, res) => {
 
 app.use("/inventory", requireApiKey, inventoryRouter);
 app.use("/orders", requireApiKey, ordersRouter);
+app.use("/webhooks", requireApiKey, webhooksRouter);
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT, env: env.NODE_ENV }, "OrderHook API running");

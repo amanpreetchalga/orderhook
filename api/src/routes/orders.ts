@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";
 import { z } from "zod";
 import { pool } from "../db/pool";
+import { dispatchOrderCreatedEvent } from "../services/webhookDispatcher";
 
 export const ordersRouter = Router();
 
@@ -119,6 +120,12 @@ ordersRouter.post("/", async (req: Request, res: Response) => {
     }
 
     await client.query("COMMIT");
+
+    // Fire-and-forget: never make the customer wait for a slow/down webhook receiver
+    void dispatchOrderCreatedEvent(tenantId, order, resolvedItems).catch((err) => {
+      console.error("Webhook dispatch error:", err);
+    });
+    
     return res.status(201).json({ order, items: resolvedItems, replayed: false });
   } catch (err) {
     await client.query("ROLLBACK");
