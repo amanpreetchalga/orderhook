@@ -1,3 +1,8 @@
+import swaggerUi from "swagger-ui-express";
+import { openApiSpec } from "./docs/openapi";
+import { ordersRouter } from "./routes/orders";
+import { inventoryRouter } from "./routes/inventory";
+import { requireApiKey } from "./middleware/auth";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -29,6 +34,22 @@ app.get("/health", async (_req, res) => {
     });
   }
 });
+
+app.get("/openapi.json", (_req, res) => {
+  res.json(openApiSpec);
+});
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
+
+// Notice requireApiKey sits BETWEEN the path "/me" and the route handler
+app.get("/me", requireApiKey, (req, res) => {
+  res.status(200).json({
+    tenantId: req.tenantId,
+    tenantName: req.tenantName,
+  });
+});
+
+app.use("/inventory", requireApiKey, inventoryRouter);
+app.use("/orders", requireApiKey, ordersRouter);
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT, env: env.NODE_ENV }, "OrderHook API running");
