@@ -1,0 +1,117 @@
+{
+  "info": {
+    "name": "OrderHook B2B API",
+    "description": "Multi-tenant B2B Order, Inventory, and Signed Webhook Integration API. Import into Postman to test authentication, Zod validation, transactional stock deduction with Idempotency-Key, and webhook delivery logs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "apiKey", "value": "oh_dev_demo_key_123" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check (Public)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "2. Verify Tenant Auth (GET /me)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/me"
+      }
+    },
+    {
+      "name": "3. Create Inventory Item (POST /inventory)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"SKU-POSTMAN-001\",\n  \"name\": \"Single-Origin Espresso 1kg\",\n  \"quantity\": 40,\n  \"unit_price_cents\": 1899\n}"
+        },
+        "url": "{{baseUrl}}/inventory"
+      }
+    },
+    {
+      "name": "4. List Inventory (GET /inventory)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/inventory"
+      }
+    },
+    {
+      "name": "5. Create Order with Idempotency-Key (POST /orders)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "Idempotency-Key", "value": "postman-order-001" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    { \"sku\": \"SKU-POSTMAN-001\", \"quantity\": 2 }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/orders"
+      }
+    },
+    {
+      "name": "6. List Orders (GET /orders)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/orders"
+      }
+    },
+    {
+      "name": "7. Register Webhook Endpoint (POST /webhooks)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"target_url\": \"http://localhost:4000/webhook\"\n}"
+        },
+        "url": "{{baseUrl}}/webhooks"
+      }
+    },
+    {
+      "name": "8. List Webhooks (GET /webhooks)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/webhooks"
+      }
+    },
+    {
+      "name": "9. Inspect Webhook Delivery Logs (GET /webhooks/deliveries)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/webhooks/deliveries"
+      }
+    }
+  ]
+}
