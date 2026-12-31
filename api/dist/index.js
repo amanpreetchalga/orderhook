@@ -15,6 +15,7 @@ const helmet_1 = __importDefault(require("helmet"));
 const pino_1 = __importDefault(require("pino"));
 const env_1 = require("./config/env");
 const pool_1 = require("./db/pool");
+const path_1 = __importDefault(require("path"));
 const logger = (0, pino_1.default)({ name: "orderhook-api" });
 const app = (0, express_1.default)();
 app.use((0, helmet_1.default)());
@@ -42,6 +43,7 @@ app.get("/openapi.json", (_req, res) => {
     res.json(openapi_1.openApiSpec);
 });
 app.use("/docs", swagger_ui_express_1.default.serve, swagger_ui_express_1.default.setup(openapi_1.openApiSpec));
+app.use("/dashboard", express_1.default.static(path_1.default.join(__dirname, "..", "public")));
 // Notice requireApiKey sits BETWEEN the path "/me" and the route handler
 app.get("/me", auth_1.requireApiKey, (req, res) => {
     res.status(200).json({

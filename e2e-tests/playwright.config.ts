@@ -11,6 +11,8 @@ export default defineConfig({
   ],
   use: {
     baseURL: process.env.API_BASE_URL ?? "http://localhost:3000",
+    screenshot: "only-on-failure",
+    trace: "on-first-retry",
     extraHTTPHeaders: {
       "Content-Type": "application/json",
     },

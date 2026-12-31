@@ -10,6 +10,7 @@ import helmet from "helmet";
 import pino from "pino";
 import { env } from "./config/env";
 import { checkDbHealth, pool } from "./db/pool";
+import path from "path";
 
 const logger = pino({ name: "orderhook-api" });
 const app = express();
@@ -40,6 +41,7 @@ app.get("/openapi.json", (_req, res) => {
   res.json(openApiSpec);
 });
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
+app.use("/dashboard", express.static(path.join(__dirname, "..", "public")));
 
 // Notice requireApiKey sits BETWEEN the path "/me" and the route handler
 app.get("/me", requireApiKey, (req, res) => {
